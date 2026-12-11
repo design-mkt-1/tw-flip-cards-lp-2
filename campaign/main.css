@@ -26,17 +26,36 @@
 /* ══ the stage ════════════════════════════════════════════════ */
 
 /* The page background (client brief, NL): a dark blue gradient, clean, with
-   barely visible abstract shapes. It is on <body>, so the header, the stage
-   and the footer sit on one continuous surface instead of three bands. Two
-   soft glows (one behind the cards, one low left) and the arcs drawn in
-   index.html are the only shapes; nothing else competes with the cards. */
-body {
+   barely visible abstract shapes. Two soft glows (one behind the cards, one
+   low left) and the arcs drawn in index.html are the only shapes; nothing
+   else competes with the cards.
+
+   It is on <html>, not <body>, so it covers the whole window:
+   - css/reset.css makes <body> one screen tall, and on this page the footer
+     starts below the first screen. On <body> the gradient stopped there and
+     left a hard edge inside the footer (2528x1100: at y=849, 88px into it).
+   - css/fold.css reserves the scrollbar's strip on <html>
+     (scrollbar-gutter: stable). <body> does not reach into that strip, so on
+     a desktop browser a 15px band of flat #040412 ran down the right edge.
+   Chromium fills that reserved strip with <html>'s flat background-color
+   only, never its gradient (measured at 390px: (4,4,18) in the strip next
+   to (10,10,43) beside it), so the strip is reserved only while the offer
+   pop-up locks scrolling (.cmp-locked below), when the backdrop covers it
+   and the page still does not jump sideways. <body> is made transparent so
+   fold.css's own body colour does not cover <html>, and grows with the page. */
+html {
+  scrollbar-gutter: auto;
   background-color: var(--surface-sunken);
   background-image:
     radial-gradient(60% 55% at 74% 42%, color-mix(in srgb, var(--second) 55%, transparent), transparent 70%),
     radial-gradient(45% 40% at 8% 92%, color-mix(in srgb, var(--second) 30%, transparent), transparent 70%),
     linear-gradient(160deg, var(--navy-800) 0%, var(--navy-900) 45%, var(--surface-sunken) 100%);
   background-attachment: fixed;
+}
+
+body {
+  height: auto;
+  background: none;
 }
 
 .cmp-bg {
@@ -57,7 +76,7 @@ body {
 
 /* Narrow: the glow moves to where the grid is, under the title. */
 @media (max-width: 899px) {
-  body {
+  html {
     background-image:
       radial-gradient(90% 45% at 50% 48%, color-mix(in srgb, var(--second) 55%, transparent), transparent 70%),
       linear-gradient(180deg, var(--navy-800) 0%, var(--navy-900) 50%, var(--surface-sunken) 100%);
@@ -567,7 +586,7 @@ body {
    inside, Esc closes. One accent (the orange CTA and the percent), one card,
    one button style. The fade is a two-step (campaign/main.js § openOffer). */
 
-.cmp-locked { overflow: hidden; }
+.cmp-locked { overflow: hidden; scrollbar-gutter: stable; }
 
 .cmp-offer {
   width: min(420px, calc(100vw - 32px));
