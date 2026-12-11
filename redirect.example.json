@@ -1,0 +1,4 @@
+{
+  "register": "https://<casino host>/<registration path>",
+  "login": "https://<casino host>/<login path>"
+}

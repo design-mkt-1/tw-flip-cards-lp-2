@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,7 +16,7 @@
 <!-- Static, because a crawler and a link preview read the head before any
      script runs. The <title> is also re-rendered per language by js/i18n.js
      via data-i18n; this is the default-locale copy it starts from. -->
-<title data-i18n="title">Top Win</title>
+<title data-i18n="title">Top Win | Welkomstbonus 200% tot €500</title>
 <meta name="description" content="">
 
 <!-- The brand icon, and it ships on every Top Win landing. Not the wordmark
@@ -25,6 +25,7 @@
      Without this line the browser asks for /favicon.ico, which no campaign
      ships and the deploy allowlist would not publish anyway -- a 404 in the
      console of every visit. -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="assets/img/favicon_topwin.svg" type="image/svg+xml">
 
 <!-- Fonts are discovered late: a face is only requested once a stylesheet has
@@ -36,7 +37,6 @@
      latin, and the Cyrillic range stops short of the apostrophe. The other six
      woff2 — latin-ext, the italic cuts and the two hryvnia glyphs — stay
      deferred: they belong to the dialog, which is closed at load. -->
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/roboto-cyrillic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/roboto-latin.woff2" crossorigin>
 
 <!-- Order matters: reset, then tokens, then the shell, then the campaign.
@@ -96,23 +96,26 @@
      the right words paint before any script runs. -->
 
 <main id="tw-main">
-  <picture class="cmp-bg" aria-hidden="true">
-    <source media="(min-width: 900px)" type="image/avif" srcset="campaign/assets/bg-desktop-1280.avif 1280w, campaign/assets/bg-desktop-1920.avif 1920w, campaign/assets/bg-desktop-2560.avif 2560w" sizes="100vw">
-    <source media="(min-width: 900px)" type="image/webp" srcset="campaign/assets/bg-desktop-1280.webp 1280w, campaign/assets/bg-desktop-1920.webp 1920w, campaign/assets/bg-desktop-2560.webp 2560w" sizes="100vw">
-    <source type="image/avif" srcset="campaign/assets/bg-mobile-375.avif 375w, campaign/assets/bg-mobile-750.avif 750w" sizes="100vw">
-    <img src="campaign/assets/bg-mobile-750.webp" srcset="campaign/assets/bg-mobile-375.webp 375w, campaign/assets/bg-mobile-750.webp 750w" sizes="100vw" alt="" decoding="async">
-  </picture>
+  <!-- The background is CSS (campaign/main.css § the stage): a dark blue
+       gradient, and two faint arcs drawn here so they scale with the page. -->
+  <div class="cmp-bg" aria-hidden="true">
+    <svg class="cmp-bg__arcs" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <circle cx="1180" cy="430" r="420"/>
+      <circle cx="1180" cy="430" r="560"/>
+      <path d="M-40 760 C 360 560, 760 900, 1640 620"/>
+    </svg>
+  </div>
 
   <section class="cmp-stage" aria-labelledby="cmp-title">
     <div class="cmp-copy">
       <div class="cmp-title">
-        <p class="cmp-kicker"><span class="cmp-kicker__text" data-i18n="kicker">ПЕРЕВЕРНИ КАРТКИ</span></p>
-        <h1 class="cmp-headline" id="cmp-title" data-i18n="headline">ЗАБЕРИ СВІЙ БОНУС!</h1>
+        <p class="cmp-kicker"><span class="cmp-kicker__text" data-i18n="kicker">DRAAI DE KAARTEN OM</span></p>
+        <h1 class="cmp-headline" id="cmp-title" data-i18n="headline">CLAIM JE BONUS!</h1>
       </div>
       <div class="cmp-status">
-        <p class="cmp-pill"><span class="cmp-pill__dots" id="cmp-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cmp-pill__text" id="cmp-counter">Відкрито 0 з 9</span></p>
-        <p class="cmp-hint" id="cmp-hint">Відкривай карти по одній та збери 3 однакові</p>
-        <button class="cmp-claim" id="cmp-claim" type="button" hidden data-i18n="claim">Забери 250&nbsp;000&nbsp;₴ + 250 FS</button>
+        <p class="cmp-pill"><span class="cmp-pill__dots" id="cmp-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="cmp-pill__text" id="cmp-counter">0 van 9 geopend</span></p>
+        <p class="cmp-hint" id="cmp-hint">Open de kaarten één voor één en vind 3 dezelfde</p>
+        <a class="cmp-claim" id="cmp-claim" hidden data-tw-link="register" data-tw-track="claim" data-i18n="claim">Claim 200% tot €500</a>
       </div>
       <p class="cmp-live" id="cmp-live" role="status" aria-live="polite"></p>
     </div>
@@ -121,7 +124,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 1 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 1 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -130,7 +133,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 2 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 2 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -139,7 +142,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 3 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 3 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -148,7 +151,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 4 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 4 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -157,7 +160,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 5 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 5 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -166,7 +169,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 6 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 6 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -175,7 +178,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 7 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 7 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -184,7 +187,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 8 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 8 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -193,7 +196,7 @@
       <li class="cmp-cell">
         <span class="cmp-cell__shadow" aria-hidden="true"></span>
         <span class="cmp-cell__halo" aria-hidden="true"></span>
-        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Закрита картка 9 з 9">
+        <button class="cmp-card" type="button" aria-pressed="false" aria-label="Gesloten kaart 9 van 9">
           <span class="cmp-flip">
             <span class="cmp-face cmp-face--back"><img src="campaign/assets/card-back.webp" alt="" width="272" height="381" decoding="async"></span>
           </span>
@@ -205,9 +208,29 @@
 
 <div data-tw="footer"></div>
 
+<!-- ═══ the offer pop-up ════════════════════════════════════════
+     Opens once, by itself, after the third matching card. Its CTA is a plain
+     link to links.register (redirect.json); there is no form on this page. -->
+<dialog class="cmp-offer" id="cmp-offer" aria-labelledby="cmp-offer-title">
+  <div class="cmp-offer__card">
+    <button class="cmp-offer__close" type="button" data-cmp-close data-i18n-attr="aria-label:offer.close" aria-label="Sluiten">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <img class="cmp-offer__logo" src="assets/img/logo-topwin.svg" alt="Top Win" width="161" height="32">
+    <p class="cmp-offer__kicker" data-i18n="offer.kicker">Gefeliciteerd!</p>
+    <h2 class="cmp-offer__title" id="cmp-offer-title" data-i18n="offer.title">Jouw welkomstbonus</h2>
+    <p class="cmp-offer__figure">
+      <span class="cmp-offer__pct" data-i18n="offer.pct">200%</span>
+      <span class="cmp-offer__amount" data-i18n="offer.amount">tot €500</span>
+    </p>
+    <p class="cmp-offer__note" data-i18n="offer.note">Registreer en claim je bonus.</p>
+    <a class="cmp-offer__cta" data-tw-link="register" data-tw-track="popup" data-i18n="offer.cta">Claim 200% tot €500</a>
+    <p class="cmp-offer__age" data-i18n="offer.age">18+ | Speel verantwoord</p>
+  </div>
+</dialog>
+
 <noscript>
-  <p class="tw-noscript">Для роботи сторінки потрібен JavaScript.<br>
-     This page needs JavaScript.</p>
+  <p class="tw-noscript">Deze pagina heeft JavaScript nodig.</p>
 </noscript>
 
 <!-- ═══ scripts ═════════════════════════════════════════════════
@@ -230,10 +253,8 @@
 <script defer src="campaign.js"></script>
 <script defer src="js/strings.js"></script>
 <script defer src="js/i18n.js"></script>
-<script defer src="js/form.js"></script>
 <script defer src="js/audio.js"></script>
 <script defer src="js/shell.js"></script>
-<script defer src="js/platform.js"></script>
 <script defer src="campaign/main.js"></script>
 
 </body>

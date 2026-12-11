@@ -7,6 +7,7 @@ the fonts are: no visitor request reaches a third party.
   flag-ua.svg  Ukraine      - language UA, and the +380 prefix in the card
   flag-ru.svg  Russia       - language RU
   flag-gb.svg  United Kingdom - language EN
+  flag-nl.svg  Netherlands  - language NL
 
 ----------------------------------------------------------------
 

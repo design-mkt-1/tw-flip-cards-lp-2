@@ -25,18 +25,43 @@
 
 /* ══ the stage ════════════════════════════════════════════════ */
 
+/* The page background (client brief, NL): a dark blue gradient, clean, with
+   barely visible abstract shapes. It is on <body>, so the header, the stage
+   and the footer sit on one continuous surface instead of three bands. Two
+   soft glows (one behind the cards, one low left) and the arcs drawn in
+   index.html are the only shapes; nothing else competes with the cards. */
+body {
+  background-color: var(--surface-sunken);
+  background-image:
+    radial-gradient(60% 55% at 74% 42%, color-mix(in srgb, var(--second) 55%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 8% 92%, color-mix(in srgb, var(--second) 30%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--navy-800) 0%, var(--navy-900) 45%, var(--surface-sunken) 100%);
+  background-attachment: fixed;
+}
+
 .cmp-bg {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.cmp-bg img {
+.cmp-bg__arcs {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  fill: none;
+  stroke: color-mix(in srgb, var(--second-soft) 9%, transparent);
+  stroke-width: 1.5;
+}
+
+/* Narrow: the glow moves to where the grid is, under the title. */
+@media (max-width: 899px) {
+  body {
+    background-image:
+      radial-gradient(90% 45% at 50% 48%, color-mix(in srgb, var(--second) 55%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--navy-800) 0%, var(--navy-900) 50%, var(--surface-sunken) 100%);
+  }
 }
 
 .cmp-stage {
@@ -259,6 +284,11 @@
 /* ══ the claim button ═════════════════════════════════════════ */
 
 .cmp-claim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
   min-height: 48px;
   padding: 0 calc(24 * var(--u));
   border-radius: var(--r-md);
@@ -494,20 +524,17 @@
 
 .cmp-face__text > span { display: block; line-height: calc(var(--cmp-lh) * var(--cu)); }
 
-.cmp-face__big  { font-size: calc(71.58 * var(--cu)); color: var(--bg-dark); }
-.cmp-face__plus { font-size: calc(44 * var(--cu)); }
-.cmp-face__fs   { font-size: calc(53.69 * var(--cu)); }
+.cmp-face__big  { font-size: calc(80 * var(--cu)); color: var(--bg-dark); }
 
-/* The dark-brown "+ / FS" of the design has no token: it is the brand orange
-   mixed down toward the ink, which lands within a few steps of it. */
-.cmp-face__plus, .cmp-face__fs {
+/* "TOT €500" / "FREE SPINS": condensed so the longest one fits the 225-unit
+   text box. The dark brown has no token: it is the brand orange mixed down
+   toward the ink. */
+.cmp-face__sub {
+  font-size: calc(46 * var(--cu));
+  font-stretch: var(--font-stretch-tight);
   color: color-mix(in srgb, var(--accent) 45%, var(--bg-dark));
 }
-
-.cmp-face__text.is-amount { --cmp-lh: 52; }
-.cmp-face__text.is-amount .cmp-face__big  { font-size: calc(46 * var(--cu)); }
-.cmp-face__text.is-amount .cmp-face__plus { font-size: calc(40 * var(--cu)); }
-.cmp-face__text.is-amount .cmp-face__fs   { font-size: calc(50 * var(--cu)); }
+.cmp-face__text > .cmp-face__big { line-height: calc(84 * var(--cu)); }
 
 /* ══ reduced motion ═══════════════════════════════════════════
    DEGRADES, never removes: the rotation becomes a crossfade, press feedback
@@ -533,4 +560,147 @@
 
   .cmp-card { transition-duration: 120ms; }
   .cmp-claim { transition-duration: 120ms; translate: 0 0; }
+}
+
+/* ══ the offer pop-up ═════════════════════════════════════════
+   A native <dialog> opened with showModal(): the top layer, focus kept
+   inside, Esc closes. One accent (the orange CTA and the percent), one card,
+   one button style. The fade is a two-step (campaign/main.js § openOffer). */
+
+.cmp-locked { overflow: hidden; }
+
+.cmp-offer {
+  width: min(420px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: visible;
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity 160ms var(--ease-out), translate 160ms var(--ease-out);
+}
+.cmp-offer.is-open { opacity: 1; translate: 0 0; transition-duration: 260ms; }
+
+.cmp-offer::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.cmp-offer__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 24px 24px;
+  border: 1px solid var(--glass-second-brd);
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(80% 60% at 50% 0%, color-mix(in srgb, var(--second) 70%, transparent), transparent 75%),
+    var(--surface);
+  box-shadow: var(--chrome-shadow), var(--glow-second);
+  font-family: var(--font);
+  text-align: center;
+}
+
+.cmp-offer__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  color: var(--second-soft);
+  transition: scale 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.cmp-offer__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cmp-offer__close:active { scale: .92; }
+.cmp-offer__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .cmp-offer__close:hover { color: var(--text); }
+}
+
+.cmp-offer__logo { display: block; height: 28px; width: auto; margin-bottom: 12px; }
+
+.cmp-offer__kicker {
+  color: var(--second-soft);
+  font-size: 15px;
+  font-weight: var(--fw-semi);
+}
+
+.cmp-offer__title {
+  font-size: 22px;
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+}
+
+.cmp-offer__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 8px 0 4px;
+  font-style: italic;
+  font-weight: var(--fw-black);
+  font-stretch: var(--font-stretch-tight);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.cmp-offer__pct {
+  color: var(--accent);
+  font-size: 88px;
+  text-shadow: 0 0 32px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.cmp-offer__amount { font-size: 40px; color: var(--text); }
+
+.cmp-offer__note {
+  max-width: 26em;
+  color: var(--second-soft);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.cmp-offer__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  padding: 0 20px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 18px;
+  font-weight: var(--fw-black);
+  text-decoration: none;
+  box-shadow: var(--glow-accent);
+  cursor: pointer;
+  transition: scale 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.cmp-offer__cta:active { scale: .97; background: var(--accent-press); }
+.cmp-offer__cta:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.cmp-offer__age {
+  margin-top: 8px;
+  color: var(--second-soft);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-offer { translate: 0 0; transition-duration: 120ms; }
 }

@@ -93,6 +93,15 @@
 .tw-hdr__right { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-width: 0; }
 .tw-hdr__right > .tw-btn--ghost { margin-left: auto; }
 
+/* NL redirect landing (header.authLinks): narrow is logo left, Register right,
+   in one bar. Log in waits for the wide layout, per the client's mobile
+   reference; the logo row below the bar is not used. */
+.tw-hdr:has(a[data-tw-link="register"]) .tw-hdr__logo { display: block; }
+.tw-hdr:has(a[data-tw-link="register"]) .tw-hdr__right { flex: 0 0 auto; }
+.tw-hdr:has(a[data-tw-link="register"]) .tw-btn--ghost { display: none; }
+body:has(.tw-hdr a[data-tw-link="register"]) { --tw-logorow-h: 0px; }
+body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
+
 /* Narrow: the design's 32px pills with 13px text (Figma 42:3685). The visible
    pill is 32px; ::after grows the tappable area to 44px so the tap target
    iOS asks for is still met. The wide arrangement below takes the 44px pills. */
@@ -352,6 +361,42 @@
 .tw-ftr__mark--visa { width: 74px; }
 .tw-ftr__mark--mc   { width: 38.77px; }
 
+/* A method with no logo file yet: its name, in the badge's own box. */
+.tw-ftr__badge--text {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: var(--fw-bold);
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+/* NL redirect landing: twelve marks wrap instead of overflowing the phone. */
+.tw-ftr__marks { flex-wrap: wrap; justify-content: center; }
+
+/* The 18+ mark, left of the logo (footer.age). A ring, not a filled disc, so
+   it reads as a notice and not as a second button. */
+.tw-ftr__age {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: var(--fw-black);
+  line-height: 1;
+}
+.tw-ftr--age .tw-ftr__logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.tw-ftr--age .tw-ftr__logo img { display: block; width: auto; height: 22px; }
+
 /* The rule between the payments and the copyright is the copyright's own top
    border, with 32px of air on each side of it. */
 .tw-ftr__copy {
@@ -376,6 +421,7 @@
   .tw-logorow { display: none; }
 
   .tw-hdr__logo { display: block; }
+  .tw-hdr:has(a[data-tw-link="register"]) .tw-btn--ghost { display: inline-flex; }
   .tw-hdr__right { flex: 0 0 auto; gap: 12px; }
   .tw-hdr__right > .tw-btn--ghost { margin-left: 0; }
   .tw-hdr__logo img { height: clamp(40px, 3.334vw, 64px); }
@@ -403,6 +449,9 @@
 
   /* The logo is the new one, white box and all, so it needs no plate. */
   .tw-ftr__logo { display: flex; align-items: center; height: 24px; flex: none; order: 1; }
+  .tw-ftr--age .tw-ftr__logo { height: 36px; margin-bottom: 0; }
+  .tw-ftr--age .tw-ftr__copy { padding-top: 9.5px; }
+  .tw-ftr__marks { justify-content: flex-start; }
   .tw-ftr__logo img { display: block; width: auto; height: 22px; }   /* 110px wide: Figma 42:3650 plate */
 
   /* The DOM carries the narrow order -- payments, then copyright -- and this

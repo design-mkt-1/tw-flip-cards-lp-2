@@ -211,7 +211,15 @@
        wireLinks() finds one. Register is a button: it opens the card and
        goes nowhere. `header.loginOpensForm: true` makes Log in a button too,
        opening the same card (default false: links.login, as before). */
-    if (h.auth !== false) {
+    /* `header.authLinks: true` (NL redirect landing, no form): both buttons
+       are plain links, to links.login and links.register, and neither opens
+       the card. Narrow screens show Register only (css/shell.css). */
+    if (h.auth !== false && h.authLinks === true) {
+      right += '<a class="tw-btn tw-btn--ghost" data-tw-link="login" data-tw-track="header_login" ' +
+               'data-i18n="hdr.login"></a>' +
+               '<a class="tw-btn tw-btn--cta" data-tw-link="register" data-tw-track="header" ' +
+               'data-i18n="hdr.register"></a>';
+    } else if (h.auth !== false) {
       right += (h.loginOpensForm === true
                  ? '<button class="tw-btn tw-btn--ghost" type="button" data-tw-register data-tw-login ' +
                    'data-i18n="hdr.login"></button>'
@@ -238,26 +246,47 @@
            '<div class="tw-logorow">' + logo('tw-logorow__logo') + '</div>';
   }
 
+  /* A mark with no `file` is drawn as its name in text: the method has no
+     freely licensed logo in this repo yet, and a made-up logo is worse than
+     the method's own name. Swap in the client's SVG when it arrives. */
   var PAY = {
-    visa:       { file: 'pay-visa.svg',       alt: 'Visa',       cls: ' tw-ftr__mark--visa' },
-    mastercard: { file: 'pay-mastercard.svg', alt: 'Mastercard', cls: ' tw-ftr__mark--mc' },
-    tether:     { file: 'pay-tether.svg',     alt: 'Tether',     cls: '' },
-    bitcoin:    { file: 'pay-bitcoin.svg',    alt: 'Bitcoin',    cls: '' }
+    visa:        { file: 'pay-visa.svg',       alt: 'Visa',       cls: ' tw-ftr__mark--visa' },
+    mastercard:  { file: 'pay-mastercard.svg', alt: 'Mastercard', cls: ' tw-ftr__mark--mc' },
+    tether:      { file: 'pay-tether.svg',     alt: 'Tether',     cls: '' },
+    bitcoin:     { file: 'pay-bitcoin.svg',    alt: 'Bitcoin',    cls: '' },
+    applepay:    { text: 'Apple Pay' },
+    googlepay:   { text: 'Google Pay' },
+    revolut:     { text: 'Revolut' },
+    crypto:      { text: 'Crypto' },
+    openbanking: { text: 'Open Banking' },
+    banktransfer:{ text: 'Bank Transfer' },
+    ing:         { text: 'ING' },
+    rabobank:    { text: 'Rabobank' },
+    ideal:       { text: 'iDEAL' },
+    paysafecard: { text: 'Paysafecard' }
   };
 
   function footerHTML() {
     var b = C.brand || {};
+    var f = C.footer || {};
     var marks = (b.payments || []).filter(function (k) { return PAY[k]; }).map(function (k) {
       var p = PAY[k];
+      if (!p.file) return '<li class="tw-ftr__badge tw-ftr__badge--text">' + esc(p.text) + '</li>';
       return '<li class="tw-ftr__badge"><img class="tw-ftr__mark' + p.cls +
              '" src="assets/img/icons/' + p.file + '" alt="' + p.alt + '"></li>';
     }).join('');
 
+    /* `footer.age: true` puts an 18+ mark to the left of the logo. */
+    var age = f.age === true
+      ? '<span class="tw-ftr__age" role="img" data-i18n-attr="aria-label:footer.age">18+</span>'
+      : '';
+
     /* The DOM order is the mobile node's -- payments, then copyright. The wide
        arrangement restates its own order in CSS, so reading order and visual
        order match in both. */
-    return '<footer class="tw-ftr">' +
-           '<span class="tw-ftr__logo"><img src="' + esc(b.logo) + '" alt="" width="140" height="28"></span>' +
+    return '<footer class="tw-ftr' + (age ? ' tw-ftr--age' : '') + '">' +
+           '<span class="tw-ftr__logo">' + age +
+           '<img src="' + esc(b.logo) + '" alt="" width="140" height="28"></span>' +
            '<div class="tw-ftr__pay">' +
            '<p class="tw-ftr__label" data-i18n="footer.pay"></p>' +
            '<ul class="tw-ftr__marks">' + marks + '</ul>' +
@@ -452,9 +481,36 @@
 
     mountSlot('header', headerHTML(), (C.header || {}).show !== false);
     mountSlot('footer', footerHTML(), (C.footer || {}).show !== false);
-    document.body.insertAdjacentHTML('beforeend', dialogHTML());
+    /* `form: false` (NL redirect landing): no registration card at all. */
+    if (C.form !== false) {
+      document.body.insertAdjacentHTML('beforeend', dialogHTML());
+      if (window.TWForm) TWForm.mount(document.getElementById('tw-signup'));
+    }
 
-    if (window.TWForm) TWForm.mount(document.getElementById('tw-signup'));
+    /* Outbound links tracked by their data-tw-track label. */
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('a[data-tw-track]');
+      if (t) track('cta_click', { where: t.getAttribute('data-tw-track') });
+    });
+
+    /* `linksUrl`: a JSON file next to index.html, never committed, that fills
+       links.* at runtime ({ "register": "...", "login": "..." }). Until it
+       answers, and if it never does, the links stay without an href. */
+    if (C.linksUrl) {
+      fetch(C.linksUrl, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          C.links = C.links || {};
+          Object.keys(data || {}).forEach(function (k) {
+            if (typeof data[k] === 'string' && /^https?:\/\//.test(data[k])) C.links[k] = data[k];
+          });
+          wireLinks(document);
+          emit('links', C.links);
+        })
+        .catch(function (e) {
+          console.warn('[links] ' + C.linksUrl + ' not loaded (' + e.message + '): buttons have no href');
+        });
+    }
 
     /* Register in the header. Delegated, so it survives the mount order and
        a campaign that re-renders the bar. TW.openForm is the one seam. */

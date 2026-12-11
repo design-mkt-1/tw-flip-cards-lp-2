@@ -27,3 +27,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# NL redirect landing: the casino links (register, login). Written by the
+# owner, never committed; tools/handoff.py puts it in the IT archive.
+redirect.json

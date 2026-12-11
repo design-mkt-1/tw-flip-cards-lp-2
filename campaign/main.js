@@ -4,23 +4,24 @@
    Nine cards face down. Prizes are dealt by CLICK ORDER, not by position:
    whichever card the visitor turns next shows the next face of a script that
    was drawn once, at page load. The visitor always wins, on the 4th or the
-   5th card (a coin flip per page load), with three 250 000 UAH cards.
+   5th card (a coin flip per page load), with three "200% tot €500" cards.
 
-     winAt = 4   opens 1..3 hold two 250k and one 100%, shuffled; open 4 = 250k
-     winAt = 5   opens 1..4 hold two 250k, one 100% and one 250%, shuffled;
-                 open 5 = 250k
+     winAt = 4   opens 1..3 hold two WIN and one 100%, shuffled; open 4 = WIN
+     winAt = 5   opens 1..4 hold two WIN, one 100% and one 150%, shuffled;
+                 open 5 = WIN
 
-   Rules the script keeps, by construction: exactly two 250k before the win,
-   so a third one can only be the win; 650% never shows before the win (it is
-   reserved for the reveal of the unopened cards, where it reads as "what you
-   could have found").
+   Rules the script keeps, by construction: exactly two WIN before the win,
+   so a third one can only be the win; and 200% tot €500 is the biggest bonus
+   on the board (owner, 2026-12-11): every other card is lower in percent
+   AND in amount, or is free spins.
 
    Win sequence (timings in timing()):
      lock the board -> the three matches take the win state -> after a beat
      the opened non-matches dim and the unopened cards flip dimmed -> the claim
-     button appears. TW.track('game_win') fires with the win state, and
-     TW.openForm() is called once, automatically, 1500 ms after the last flip
-     begins. The claim button always opens the form and stays on screen.
+   button appears. TW.track('game_win') fires with the win state, and the
+   offer pop-up (#cmp-offer) opens once, automatically, 1500 ms after the
+   last flip begins. The claim button and the pop-up CTA are plain links to
+   links.register: there is no form on this landing.
 
    Refresh = new game. Nothing persists.
 
@@ -31,22 +32,19 @@
 (function () {
   'use strict';
 
-  var TOTAL = 9;
-  var AUTO_FORM_MS = 1500;
+  var AUTO_OFFER_MS = 1500;
 
-  /* 250 000 and 250 FS come from campaign.js § offer so the card, the claim
-     button and the form hero can never disagree. Non-breaking spaces keep
-     "250 000 ₴" on one line inside the card. */
-  var NB = ' ';
-
-  function grouped(n) { return String(n).replace(/\s+/g, NB); }
-
+  /* The winning figures come from campaign.js § offer, so the card, the
+     claim button and the pop-up can never disagree. The other cards are all
+     smaller (see the header). `sub` is filled per language in render(). */
   function prizes(offer) {
+    var cur = offer.currency || '';
     return {
-      k250: { big: grouped(offer.amount) + NB + offer.currency, fs: offer.spins + ' FS', big_cls: 'is-amount' },
-      p650: { big: '650%', fs: '250 FS' },
-      p250: { big: '250%', fs: '50 FS' },
-      p100: { big: '100%', fs: '10 FS' }
+      win:  { big: offer.percent, upto: cur + offer.amount },
+      p150: { big: '150%', upto: cur + '200' },
+      p100: { big: '100%', upto: cur + '100' },
+      p50:  { big: '50%',  upto: cur + '250' },
+      fs50: { big: '50',   fs: true }
     };
   }
 
@@ -62,14 +60,14 @@
 
   /* The deck: what the 1st, 2nd ... winAt-th open will show. */
   function buildScript(winAt) {
-    var before = winAt === 4 ? ['k250', 'k250', 'p100']
-                             : ['k250', 'k250', 'p100', 'p250'];
+    var before = winAt === 4 ? ['win', 'win', 'p100']
+                             : ['win', 'win', 'p100', 'p150'];
     var s = shuffle(before);
-    s.push('k250');
+    s.push('win');
     return s;
   }
 
-  var REVEAL_CYCLE = ['p650', 'p250', 'p100'];
+  var REVEAL_CYCLE = ['p50', 'fs50', 'p150', 'p100'];
 
   function reducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,6 +88,7 @@
     var counter = document.getElementById('cmp-counter');
     var hint    = document.getElementById('cmp-hint');
     var claim   = document.getElementById('cmp-claim');
+    var offerEl = document.getElementById('cmp-offer');
     var live    = document.getElementById('cmp-live');
     var pill    = document.querySelector('.cmp-pill');
     if (!grid || !claim) return;
@@ -106,13 +105,16 @@
       won: false,
       status: 'start',    /* start | good | almost | win */
       lastCard: null,
-      formOpened: false,
+      offerOpened: false,
       sequenceStarted: false
     };
 
     /* ── text ────────────────────────────────────────────────── */
 
-    function prizeText(key) { return P[key].big + ' + ' + P[key].fs; }
+    function subText(key) {
+      return P[key].fs ? TW.t('card.fs') : TW.t('card.upto') + ' ' + P[key].upto;
+    }
+    function prizeText(key) { return P[key].big + ' ' + subText(key); }
 
     function setLabel(cell) {
       var btn = cell.querySelector('.cmp-card');
@@ -184,8 +186,8 @@
       face.appendChild(sheen);
 
       var text = document.createElement('span');
-      text.className = 'cmp-face__text' + (P[key].big_cls ? ' ' + P[key].big_cls : '');
-      [['big', P[key].big], ['plus', '+'], ['fs', P[key].fs]].forEach(function (l) {
+      text.className = 'cmp-face__text';
+      [['big', P[key].big], ['sub', subText(key)]].forEach(function (l) {
         var line = document.createElement('span');
         line.className = 'cmp-face__' + l[0];
         line.textContent = l[1];
@@ -275,7 +277,7 @@
       /* 1. the flip lands, the three matches take the win state */
       window.setTimeout(function () {
         cells.forEach(function (c) {
-          if (c.dataset.prize === 'k250') c.setAttribute('data-win', '');
+          if (c.dataset.prize === 'win') c.setAttribute('data-win', '');
           setLabel(c);
         });
         state.won = true;
@@ -295,18 +297,48 @@
         showClaim();
       }, T.flip + T.hold + T.reveal);
 
-      /* 3. the form, once, unless the visitor already opened it */
+      /* 3. the offer pop-up, once */
       window.setTimeout(function () {
-        if (!state.formOpened) openForm();
-      }, T.flip + AUTO_FORM_MS);
+        if (!state.offerOpened) openOffer();
+      }, T.flip + AUTO_OFFER_MS);
     }
 
-    function openForm() {
-      state.formOpened = true;
-      /* js/form.js hands focus back to whatever held it when the card
-         opened. Give it the last turned card, not <body>. */
+    /* ── the offer pop-up ────────────────────────────────────── */
+
+    /* hidden -> visible is a two-step (display cannot transition): showModal,
+       one frame, then the class the transition runs on. Closing reverses it
+       and waits for the fade before close(). */
+    function openOffer() {
+      state.offerOpened = true;
+      if (!offerEl || offerEl.open) return;
       if (state.lastCard) state.lastCard.focus({ preventScroll: true });
-      TW.openForm();
+      offerEl.showModal();
+      document.documentElement.classList.add('cmp-locked');
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { offerEl.classList.add('is-open'); });
+      });
+      TW.track('offer_open', { mechanic: 'flip-cards-2' });
+    }
+
+    function closeOffer() {
+      if (!offerEl || !offerEl.open) return;
+      offerEl.classList.remove('is-open');
+      window.setTimeout(function () {
+        offerEl.close();
+      }, reducedMotion() ? 0 : 160);
+    }
+
+    if (offerEl) {
+      offerEl.addEventListener('click', function (ev) {
+        /* the close button, or a click on the backdrop (the dialog box itself) */
+        if (ev.target === offerEl || (ev.target.closest && ev.target.closest('[data-cmp-close]'))) closeOffer();
+      });
+      offerEl.addEventListener('cancel', function (ev) { ev.preventDefault(); closeOffer(); });
+      offerEl.addEventListener('close', function () {
+        document.documentElement.classList.remove('cmp-locked');
+        offerEl.classList.remove('is-open');
+        if (state.lastCard) state.lastCard.focus({ preventScroll: true });
+      });
     }
 
     grid.addEventListener('click', function (ev) {
@@ -315,11 +347,11 @@
       flipCard(cell);   /* the guard is inside, on the synchronous mark */
     });
 
-    /* The claim button always opens the form, before and after the auto-open
-       and after the form closes. It is not the "once" in the auto-open. */
-    claim.addEventListener('click', function () {
-      state.formOpened = true;
-      TW.openForm();
+    /* The claim button is a link (links.register). While redirect.json has
+       not answered it has no href; a click then opens the pop-up instead of
+       doing nothing. */
+    claim.addEventListener('click', function (ev) {
+      if (!claim.hasAttribute('href')) { ev.preventDefault(); openOffer(); }
     });
 
     TW.on('lang', render);

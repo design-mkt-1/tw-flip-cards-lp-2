@@ -57,181 +57,35 @@ def allowlist():
 
 README = """# {name} — for whoever hosts this
 
-A static landing page. No build step, no server-side code, no runtime
-dependency. It talks to one platform, IT's registration API, through
-`js/platform.js`, exactly as IT's own template does. There is no
-Content-Security-Policy `<meta>` in `index.html`: IT's template has none, and
-this page follows it. Upload the contents of this archive to any web server or
-object store and open `index.html`.
+A static landing page (NL). No build step, no server-side code, no form and
+no platform connection. Unzip it into one folder on any static server and open
+index.html.
 
-Everything is referenced with RELATIVE paths, so it runs from the root of a
-domain or from a subfolder without an edit.
+## The links
 
-## 1. The five links
+`redirect.json`, next to `index.html`, holds the two casino links:
 
-`campaign.js` -> `links`. Each one is a URL or an empty string:
+    {{ "register": "https://...", "login": "https://..." }}
 
-    home     the header logo
-    login    "Already have an account? Log in"     <- from the platform
-    terms    the consent sentence, first link      <- from the platform
-    privacy  the consent sentence, second link     <- from the platform
-    cta      the "GO TO WEBSITE" button on the confirmation screen
+- `register`: the header "Registreren" button, the claim button under the
+  cards and the CTA in the offer pop-up.
+- `login`: the header "Inloggen" button (wide screens only).
 
-An empty string leaves the anchor with NO href, so it is not a link at all: no
-tab stop, nothing announced, nothing to click. **Do not write `"#"`.**
+If this archive was built with the file present, it is already inside. If not,
+or to change a link, edit or upload that one file: nothing else changes. Without it the
+buttons are shown with no link and the console says
+`[links] redirect.json not loaded`.
 
-**Terms, Privacy and Login come from the platform; you do nothing for them.**
-With the platform connected, `js/platform.js` (`applyLinks`) sets them from
-your landing response, `rules`, `policy` and `login`, on every load and again on
-every language switch. The values in `campaign.js` are only a fallback for when
-the landing call fails. Check on the live URL that the two consent links in the
-form open your Terms and Privacy pages: the page collects an 18+ consent, so
-they must not be dead.
+The file is read from the same folder as `index.html`: a page served at
+`/promo/index.html` reads `/promo/redirect.json`.
 
-## 2. The form
+## Tracking
 
-The form is connected to IT's platform by default: `campaign.js` ->
-`form.onRegister` hands every registration to `js/platform.js`, which
-`index.html` loads. The form is **email and password only**; the phone tab is
-removed because the API is registration/email. The platform's own connection
-steps are in section 3.
+These query parameters on the landing URL are appended to every outbound link:
+{passthrough}. Nothing else is sent anywhere; there is no analytics tag unless
+one is added in `campaign.js`.
 
-`campaign.js` -> `form.endpoint` is left empty and is not used while
-`onRegister` is set. `form.hiddenFields` is copied onto the registration body
-BEFORE the platform's own fields, so it can add a field but never overwrite
-one.
-
-The password is in the registration body, so the platform's endpoint must be
-IT's own TLS endpoint and nowhere else.
-
-## 3. The platform connection -- WHAT WE NEED FROM YOU
-
-`js/platform.js` is IT's template connection (your `_js/main.js`), step for
-step: the same requests, headers, order and body. Its flow:
-
-1. `config.json` (below), then `GET config.landing` with `Content-Type` and
-   `Accept: application/json`. Analytics come from the landing response.
-   `data.active` false -> a "temporarily unavailable" card in UA / RU / EN,
-   and nothing else works. It shows `platform.supportEmail` from
-   `campaign.js`: TopWin's support address is **support@top-win.com** (a
-   mailto link under the sentence "...or write to us:"). If that value is
-   ever emptied, the card carries no address.
-   Otherwise reCAPTCHA v3 loads (`api.js?render=<recaptcha_key>`) and the
-   Terms / Privacy / Login links are set to `rules` / `policy` / `login` as
-   your API returns them, with the page's query string appended, as your
-   template does (no host filter).
-2. `GET https://api.ipify.org?format=json` once at page load; the IP is kept.
-3. Submit: `grecaptcha.execute(recaptcha_key, {{action: "register"}})`, then
-   `POST config.email_registration` with `Content-Type: application/json`:
-
-       {{ email, password, landing_id, language, currency, country, promocode,
-         receivePromos: true, clientIp, ...every URL parameter,
-         "g-recaptcha-response" }}
-
-   exactly as your template builds it: every parameter on the page URL is
-   spread LAST, so one named like a field overwrites it, as on your page.
-   `language` is the active language button lowercased, as in your template:
-   `ua`, `ru` or `en`. `promocode` is the one your landing response returns:
-   the promo code is set by you, on the landing in your CRM, and nowhere in
-   this archive.
-4. Success -- PENDING YOUR ANSWER: which hand-off is right for TopWin? Today:
-   `response.data.accessToken` and `response.data.redirectUrl` come
-   back. The token is POSTed to `<mirror>/api/welcome` as `tmpToken`, where
-   `<mirror>` is the origin of `redirectUrl`, with `redirect` = `redirectUrl`
-   plus the page's query string. Without `redirectUrl` the fallback is
-   `<casino>/api/welcome`, with `redirect=<casino>/<lang>/<redirect_link>?<page
-   query>`, where `<casino>` is the host of `data.rules`. The confirmation
-   screen that shows a login and a password is never shown. Your template
-   has only the fallback path, behind a button the visitor clicks.
-5. Errors: `{{ errors: [msg] }}`. "already registered" and anything mentioning
-   reCAPTCHA get their own translated message; everything else is the generic
-   "could not send".
-
-**Development.** On localhost, 127.0.0.1 or `https://land-crm...` the page uses
-`campaign.js` -> `platform.dev` once it holds a TopWin dev landing. It is
-EMPTY: please give us a TopWin dev landing (id, landing URL, registration
-URL). Until then localhost runs the demo path and land-crm reads
-`config.json`. It never reaches a visitor on the live domain.
-
-**Production.** The page fetches `config.json` from next to `index.html` (in
-the same folder as the page), one file per landing, with the id IT gives THIS
-landing. The path is relative, so this holds on subfolder hosting too: a page
-at `/promo/index.html` reads `/promo/config.json`, never a
-`config.json` at the domain root.
-
-    {{ "id": <the landing_id IT gave you>,
-      "email_registration": "https://<api host>/api/jp/registration/email",
-      "landing": "https://<api host>/api/jp/landing/<the same id>" }}
-
-**WITHOUT `config.json` THE PAGE IS NOT CONNECTED.** It still looks finished:
-the form validates, writes `[platform] config.json not found: this build is not
-connected to the platform.` to the browser console and shows the demo
-confirmation screen. Nothing on screen says so.
-Check the console on the first deploy.
-
-A copied id sends registrations to another landing with no visible error. Use
-only the id IT gives this landing.
-
-### What you have to supply or change
-
-1. **CORS** on the landing and registration endpoints for the domain this page
-   is served from: a `GET` carrying `Content-Type: application/json` (so a
-   preflight) and a JSON `POST`.
-2. **The reCAPTCHA v3 key** (`recaptcha_key` in the landing response) must be
-   registered for THIS page's domain with Google.
-3. **No Content-Security-Policy.** `index.html` has none, as your template has
-   none. If your server adds one as a header, it must allow everything above:
-   your API, `api.ipify.org`, `www.google.com/recaptcha/` +
-   `www.gstatic.com/recaptcha/`, the analytics hosts, and the `/api/welcome`
-   origin of step 4.
-4. **Confirm, because the flow has not been tested against every landing:**
-   - the registration endpoint accepts `language: "ua"`, `"ru"` and `"en"`
-     (your template's rule: the language button lowercased);
-   - the casino site has `/ua/`, `/ru/` and `/en/` routes for the fallback
-     redirect, and what `redirect_link` should be;
-   - which SSO hand-off is right (step 4).
-5. **The reCAPTCHA v3 badge is hidden** (`.grecaptcha-badge` in `css/form.css`),
-   as IT's LP does it. The `clientIp` from `api.ipify.org` is sent too, as IT's
-   LP does it.
-
-## 4. Tracking, and the affiliate click id
-
-`campaign.js` -> `params` is appended to every outbound link and copied into
-the form payload.
-
-`campaign.js` -> `passthrough` names query parameters on the LANDING page's own
-URL that ride through to the outbound click:
-
-    {passthrough}
-
-That is how an affiliate click id survives the page: the network puts
-`?click_id=...` on the landing URL, and the visitor arrives at the operator
-with the same id attached. If your redirect drops these, the attribution is
-lost here and nowhere else.
-
-Analytics. With the platform connected, Google Analytics, Yandex Metrika and
-Google Tag Manager come from the landing response, loaded by `js/platform.js`.
-`analytics.gtmId` and `analytics.metaPixelId` in `campaign.js` are still read
-by `js/shell.js`: set one only if IT does not already load that tag, or it
-loads twice.
-
-## 5. Languages
-
-`campaign.js` -> `languages`, in header-menu order; the first is the default
-and the fallback. `?lang=xx` on the URL overrides it. All the copy is in
-`campaign.js` and `js/strings.js`; there is no per-language HTML file.
-
-## 6. Browsers
-
-Floor: Chrome/Edge 105, Safari 16, Firefox 110. Full motion from Chrome/Edge
-117, Safari 17.4, Firefox 129. Below the floor the registration pop-up does not
-open -- that one is a hard fail, not a degradation.
-
-## 7. What is NOT in this archive
-
-The guards and tools in `tools/`, the docs and any source art. They are
-development files and have no business on a public URL. The repository is the
-place for them: {repo}
+Source: {repo} (branch nl-redirect).
 """
 
 
@@ -297,6 +151,13 @@ def main() -> int:
                         continue
                     z.write(f, rel)
                     staged.append(rel)
+        # The owner's casino links: never committed (gitignored), shipped here.
+        links = ROOT / "redirect.json"
+        if links.is_file():
+            z.write(links, "redirect.json")
+            staged.append("redirect.json")
+        else:
+            print("handoff: no redirect.json -- the buttons will have no link", file=sys.stderr)
         z.writestr("README-IT.md", readme)
         staged.append("README-IT.md")
 

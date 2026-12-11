@@ -217,6 +217,62 @@ var TW_STRINGS = (function () {
 
       'footer.pay':         'Payment methods',
       'footer.copy':        '© 2026 All rights reserved'
+    },
+
+    /* Dutch, for the NL landing (branch nl-redirect). Written, not reviewed by
+       a native speaker: flag it to the client before traffic runs. The form
+       keys are kept for completeness; this landing ships without the form. */
+    nl: {
+      'hdr.sound':          'Geluid aan of uit',
+      'hdr.lang':           'Taal',
+      'hdr.login':          'Inloggen',
+      'hdr.register':       'Registreren',
+
+      'promo.title':        'Welkomstbonus',
+      'promo.pct':          '{percent}',
+      'promo.amount':       'tot {currency}{amount}',
+      'promo.spins':        '+ {spins} FS',
+
+      'tabs.label':         'Registreren met',
+      'tab.phone':          'TELEFOON',
+      'tab.email':          'E-MAIL',
+
+      'field.email':        'E-mail',
+      'field.phone':        '00 000 0000',
+      'field.phoneLabel':   'Telefoonnummer',
+      'field.password':     'Wachtwoord',
+      'field.passwordHint': 'Voer wachtwoord in',
+      'field.reveal':       'Wachtwoord tonen',
+      'field.hide':         'Wachtwoord verbergen',
+
+      'err.phone':          'Ongeldig telefoonnummer',
+      'err.email':          'Ongeldig e-mailadres',
+      'err.password':       'Wachtwoord is te kort',
+      'err.network':        'Verzenden mislukt. Probeer het opnieuw',
+
+      'agree.aria':         'Ik ben 18 en ga akkoord met de voorwaarden',
+      'agree.pre':          'Ik ben 18 jaar of ouder en ga akkoord met de ',
+      'agree.terms':        'Algemene Voorwaarden',
+      'agree.mid':          ' en het ',
+      'agree.privacy':      'Privacybeleid',
+      'agree.post':         '.',
+
+      'cta.register':       'REGISTREREN',
+      'foot.have':          'Heb je al een account?',
+      'foot.login':         'Inloggen',
+
+      'dialog.close':       'Sluiten',
+      'done.title':         'Registratie gelukt!',
+      'done.login':         'Login:',
+      'done.password':      'Wachtwoord:',
+      'done.copy':          'Kopiëren',
+      'done.copied':        'Gekopieerd',
+      'done.note':          'Bewaar je inloggegevens',
+      'cta.website':        'NAAR DE WEBSITE',
+
+      'footer.pay':         'Betaalmethoden',
+      'footer.copy':        '© 2026 Alle rechten voorbehouden',
+      'footer.age':         'Alleen voor 18 jaar en ouder'
     }
   };
 }());
@@ -231,5 +287,6 @@ var TW_STRINGS = (function () {
 var TW_LOCALES = {
   ua: { tag: 'uk', name: 'Українська', flag: 'flag-ua.svg' },
   ru: { tag: 'ru', name: 'Русский',    flag: 'flag-ru.svg' },
-  en: { tag: 'en', name: 'English',    flag: 'flag-gb.svg' }
+  en: { tag: 'en', name: 'English',    flag: 'flag-gb.svg' },
+  nl: { tag: 'nl', name: 'Nederlands', flag: 'flag-nl.svg' }
 };

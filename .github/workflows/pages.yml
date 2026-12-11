@@ -68,10 +68,8 @@ jobs:
       - name: smoke — the page works
         run: python tools/smoke.py
 
-      # The IT platform connection, against a stub: not one real request goes to
-      # the platform API, ipify or Google. Reuses the Chromium installed above.
-      - name: platform — the registration follows the platform's flow, every language
-        run: python tools/platform_test.py
+      # NL redirect landing (branch nl-redirect): no registration form and no IT
+      # platform connection, so tools/platform_test.py has nothing to test here.
 
   build:
     needs: guards
@@ -86,7 +84,7 @@ jobs:
       - name: Stage the served files
         run: |
           mkdir -p _site
-          cp -r index.html campaign.js .nojekyll css js campaign assets _site/
+          cp -r index.html favicon.ico campaign.js .nojekyll css js campaign assets _site/
           # campaign/ is on the allowlist because the mechanic lives there, and
           # it also holds the campaign's own Playwright check and whatever
           # Python left beside it. Neither is served, and campaign/smoke.py

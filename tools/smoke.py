@@ -38,7 +38,11 @@ VIEWPORTS = [("desktop", 1440, 900), ("mobile", 375, 812)]
 
 # Ignore-list for console noise a campaign is entitled to produce. The
 # unwired-form notice is the template's own and is deliberately loud.
-CONSOLE_OK = ("not wired to anything",)
+# "[links] redirect.json not loaded": the NL redirect landing on a deploy
+# without its gitignored link file (CI, GitHub Pages). Expected, not a bug.
+# A browser also logs the 404 of that fetch as a console error.
+CONSOLE_OK = ("not wired to anything", "[links] redirect.json not loaded",
+              "Failed to load resource: the server responded with a status of 404")
 
 
 def serve():
@@ -103,8 +107,12 @@ def run_page(page, where, lang, fails):
     #    `dialog:not([open])` rule is not being beaten by a class. When it was,
     #    the page carried 650px of apparent emptiness and an autofocus that
     #    scrolled to the footer.
+    # NL redirect landing: no registration card (campaign.js form: false); the
+    # dialog checked is the offer pop-up instead, and 7-8 are skipped.
+    has_form = page.locator("#tw-signup").count() > 0
+    dialog = "#tw-signup" if has_form else "#cmp-offer"
     fails.check(
-        page.eval_on_selector("#tw-signup", "el => getComputedStyle(el).display") == "none",
+        page.eval_on_selector(dialog, "el => getComputedStyle(el).display") == "none",
         f"{tag} the closed dialog is not display:none")
 
     # 5. No unresolved key. Catches a campaign that added a string in one
@@ -120,6 +128,10 @@ def run_page(page, where, lang, fails):
         .filter(a => { const h = a.getAttribute('href'); return !h || h === '#'; })
         .map(a => a.className || a.textContent.trim().slice(0, 24))""")
     fails.check(not dead, f"{tag} dead link(s) with href=\"#\": {', '.join(dead)}")
+
+    if not has_form:
+        run_targets(page, tag, fails)
+        return
 
     # 7. The dialog works: opens, takes focus, Escape closes it, focus returns.
     page.evaluate("TW.openForm()")
@@ -145,6 +157,10 @@ def run_page(page, where, lang, fails):
     fails.check(not page.eval_on_selector("#tw-signup", "el => el.open"),
                 f"{tag} Escape did not close the dialog")
 
+    run_targets(page, tag, fails)
+
+
+def run_targets(page, tag, fails):
     # 9. Every tap target is at least 24x24. WCAG 2.2 target size (minimum).
     small = page.evaluate("""() => [...document.querySelectorAll(
         'a[href], button, input, [role=option], [role=tab]')]
