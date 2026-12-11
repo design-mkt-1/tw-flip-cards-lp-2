@@ -271,6 +271,8 @@ body {
   font-weight: var(--fw-medium);
   line-height: 1.3;
   text-align: center;
+  /* "...de bonus is van / jou!" left one word alone on the second line. */
+  text-wrap: balance;
 }
 
 .cmp-live {
@@ -331,7 +333,9 @@ body {
 
 @media (min-width: 900px) {
   .cmp-claim {
-    min-height: calc(64 * var(--u));
+    /* The px floor: on a short wide window --u is small (932x430: .34) and
+       64 units alone made a 22px-tall button. */
+    min-height: max(48px, calc(64 * var(--u)));
     padding: 0 calc(40 * var(--u));
     font-size: max(18px, calc(26 * var(--u)));
     border-radius: var(--r-lg);
@@ -355,6 +359,97 @@ body {
     column-gap: calc(36.35 * var(--u));
     row-gap: calc(37.86 * var(--u));
     margin-top: 0;
+  }
+}
+
+/* ══ short and wide: a phone held sideways ════════════════════
+   The portrait artboard (375 x 580) is tall: on a 844x390 phone turned
+   sideways the hero has ~330px of height, --u fell to .49 and a card was
+   41x58 with 9px text on it. The desktop artboard (1920 x 940) is no better
+   there. So this shape gets its own artboard, 600 x 300 units: the title and
+   the status on the left, the grid on the right, the grid as tall as the hero.
+
+   Wide AND short, the same pair css/stage.css uses: a 1920x1200 desktop is
+   landscape too and keeps its own layout. Written after both other layouts so
+   it overrides the desktop values at 900px and up (932x430).
+
+   Card in this artboard: 88 units tall, 62.8 wide (--cu = .231 --u), gaps 8. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 500px) {
+  .cmp-stage {
+    --u: min(calc(100cqw / 600), calc(100cqh / 300));
+    --cu: calc(var(--u) * .231);
+    display: block;
+    width: calc(600 * var(--u));
+    height: calc(300 * var(--u));
+    padding-top: 0;
+  }
+
+  .cmp-copy {
+    position: absolute;
+    left: calc(10 * var(--u));
+    top: 0;
+    width: calc(365 * var(--u));
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: calc(14 * var(--u));
+  }
+
+  .cmp-title { gap: calc(6 * var(--u)); }
+
+  .cmp-kicker {
+    font-size: calc(16 * var(--u));
+    letter-spacing: calc(.64 * var(--u));
+    gap: calc(10 * var(--u));
+  }
+  .cmp-kicker::before, .cmp-kicker::after {
+    width: calc(32 * var(--u));
+    height: calc(2 * var(--u));
+  }
+  .cmp-kicker__text { gap: calc(10 * var(--u)); }
+  .cmp-kicker__text::before, .cmp-kicker__text::after {
+    width: calc(8 * var(--u));
+    height: calc(8 * var(--u));
+  }
+
+  .cmp-headline {
+    font-size: calc(38 * var(--u));
+    text-shadow:
+      0 calc(2 * var(--u)) 0 color-mix(in srgb, var(--accent) 56%, var(--surface-sunken)),
+      0 0 calc(16 * var(--u)) color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .cmp-status { gap: calc(6 * var(--u)); margin-top: 0; }
+
+  .cmp-pill {
+    gap: calc(6 * var(--u));
+    padding: calc(4 * var(--u)) calc(10 * var(--u));
+    font-size: max(12px, calc(12 * var(--u)));
+  }
+  .cmp-pill__dots { gap: calc(3 * var(--u)); }
+  .cmp-pill__dots i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); }
+
+  .cmp-hint {
+    max-width: 24em;
+    font-size: max(13px, calc(13 * var(--u)));
+  }
+
+  .cmp-claim {
+    min-height: 48px;
+    padding: 0 calc(20 * var(--u));
+    font-size: max(16px, calc(15 * var(--u)));
+    border-radius: var(--r-md);
+  }
+
+  .cmp-grid {
+    position: absolute;
+    left: calc(385 * var(--u));
+    top: calc(10 * var(--u));
+    margin-top: 0;
+    column-gap: calc(8 * var(--u));
+    row-gap: calc(8 * var(--u));
   }
 }
 
@@ -718,6 +813,40 @@ body {
   margin-top: 8px;
   color: var(--second-soft);
   font-size: 13px;
+}
+
+/* The two groups in index.html do nothing on a tall screen. */
+.cmp-offer__head,
+.cmp-offer__act { display: contents; }
+
+/* A phone held sideways: the single column is 454px tall and the screen is
+   320-430, so the CTA sat below the bottom edge (568x320: CTA top at 358).
+   Two columns instead: the offer on the left, the action on the right. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 500px) {
+  .cmp-offer { width: min(600px, calc(100vw - 32px)); }
+
+  .cmp-offer__card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 24px;
+    padding: 24px;
+  }
+
+  .cmp-offer__head,
+  .cmp-offer__act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cmp-offer__logo { height: 24px; margin-bottom: 8px; }
+  .cmp-offer__title { font-size: 20px; }
+  .cmp-offer__pct { font-size: 64px; }
+  .cmp-offer__amount { font-size: 30px; }
+  .cmp-offer__figure { margin: 6px 0 0; }
+  .cmp-offer__cta { margin-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

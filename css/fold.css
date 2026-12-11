@@ -92,6 +92,14 @@ body {
   container: tw-main / size;
 }
 
+/* Short and wide (a phone held sideways, 320-430px tall): the 8% footer edge
+   is 25-35px taken from a mechanic that has no height to give, so the
+   mechanic gets the whole screen under the bar. The page still scrolls to
+   the footer. Same pair of conditions as css/stage.css's short-and-wide. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 500px) {
+  #tw-main { height: calc(100svh - var(--tw-hdr-h) - var(--tw-logorow-h, 0px)); }
+}
+
 
 /* ══ what this file deliberately does not do ══════════════════
    css/stage.css drops the footer in landscape on a short screen, because there

@@ -444,6 +444,16 @@ body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
   .tw-btn::after { content: none; }
 
   .tw-ftr { padding: 48px clamp(24px, 6.25vw, 120px) 36px; }
+}
+
+/* Wide but short (a phone held sideways): the 72px bar is a fifth of a 390px
+   screen. Back to the 56px bar, the 44px buttons still fit in it. */
+@media (min-width: 700px) and (min-aspect-ratio: 1 / 1) and (max-height: 500px) {
+  :root { --tw-hdr-h: 56px; }
+  .tw-hdr__logo img { height: 32px; }
+}
+
+@media (min-width: 700px) {
   .tw-ftr__label { font-size: 14px; line-height: 17px; text-align: left; }
   .tw-ftr__badge { height: 56px; }
   .tw-ftr__bar {

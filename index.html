@@ -216,16 +216,22 @@
     <button class="cmp-offer__close" type="button" data-cmp-close data-i18n-attr="aria-label:offer.close" aria-label="Sluiten">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
-    <img class="cmp-offer__logo" src="assets/img/logo-topwin.svg" alt="Top Win" width="161" height="32">
-    <p class="cmp-offer__kicker" data-i18n="offer.kicker">Gefeliciteerd!</p>
-    <h2 class="cmp-offer__title" id="cmp-offer-title" data-i18n="offer.title">Jouw welkomstbonus</h2>
-    <p class="cmp-offer__figure">
-      <span class="cmp-offer__pct" data-i18n="offer.pct">200%</span>
-      <span class="cmp-offer__amount" data-i18n="offer.amount">tot €500</span>
-    </p>
-    <p class="cmp-offer__note" data-i18n="offer.note">Registreer en claim je bonus.</p>
-    <a class="cmp-offer__cta" data-tw-link="register" data-tw-track="popup" data-i18n="offer.cta">Claim 200% tot €500</a>
-    <p class="cmp-offer__age" data-i18n="offer.age">18+ | Speel verantwoord</p>
+    <!-- Two groups: invisible (display: contents) on a tall screen, the two
+         columns of the pop-up on a phone held sideways (campaign/main.css). -->
+    <div class="cmp-offer__head">
+      <img class="cmp-offer__logo" src="assets/img/logo-topwin.svg" alt="Top Win" width="161" height="32">
+      <p class="cmp-offer__kicker" data-i18n="offer.kicker">Gefeliciteerd!</p>
+      <h2 class="cmp-offer__title" id="cmp-offer-title" data-i18n="offer.title">Jouw welkomstbonus</h2>
+      <p class="cmp-offer__figure">
+        <span class="cmp-offer__pct" data-i18n="offer.pct">200%</span>
+        <span class="cmp-offer__amount" data-i18n="offer.amount">tot €500</span>
+      </p>
+    </div>
+    <div class="cmp-offer__act">
+      <p class="cmp-offer__note" data-i18n="offer.note">Registreer en claim je bonus.</p>
+      <a class="cmp-offer__cta" data-tw-link="register" data-tw-track="popup" data-i18n="offer.cta">Claim 200% tot €500</a>
+      <p class="cmp-offer__age" data-i18n="offer.age">18+ | Speel verantwoord</p>
+    </div>
   </div>
 </dialog>
 
