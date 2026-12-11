@@ -95,6 +95,22 @@ jobs:
           rm -f _site/campaign/smoke.py
           find _site -name '__pycache__' -type d -prune -exec rm -rf {} +
 
+      # The NL redirect landing (branch nl-redirect) as a preview under /nl/.
+      # Pages serves one site per repo and only main may deploy, so main's
+      # build publishes both. After a push to nl-redirect, refresh it with
+      # "Run workflow" on main (workflow_dispatch). Same allowlist; its
+      # redirect.json is gitignored, so on Pages its buttons have no link.
+      - uses: actions/checkout@v4
+        with:
+          ref: nl-redirect
+          path: nl-src
+      - name: Stage the NL preview under /nl/
+        run: |
+          mkdir -p _site/nl
+          (cd nl-src && cp -r index.html favicon.ico campaign.js .nojekyll css js campaign assets ../_site/nl/)
+          rm -f _site/nl/campaign/smoke.py
+          find _site/nl -name '__pycache__' -type d -prune -exec rm -rf {} +
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

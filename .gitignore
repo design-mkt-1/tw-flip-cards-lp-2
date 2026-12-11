@@ -27,3 +27,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# NL redirect landing (branch nl-redirect): the casino links. Never committed,
+# on any branch.
+redirect.json
