@@ -305,40 +305,39 @@ body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
 
 
 /* ══ footer ═══════════════════════════════════════════════════
-   Figma 42:3712 (narrow) and 42:3650 (wide). Narrow: payments, a rule, the
-   copyright, all centred. Wide: logo left, the copyright, then the payments
-   with their label above. A gold hairline sits on top of both. */
+   Two bands. On top, the payment methods: a label and equal tiles, one logo
+   per tile, 3 across on a phone, 4 on a tablet, 6 on a desktop (12 methods
+   fill every row at each width). Under a hairline, the bottom bar: the 18+
+   mark and the logo, then the copyright; stacked and centred on a phone, one
+   row on a wide screen. A gold hairline sits on top of the footer. */
 
 .tw-ftr {
   position: relative;
   z-index: 46;
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   padding: 40px 24px 32px;
   background: linear-gradient(180deg, var(--ftr-from), var(--ftr-to));
   border-top: 1px solid var(--gold-line-edge);
   box-shadow: var(--ftr-shadow);
   color: var(--footer-fg);
+}
+
+.tw-ftr__pay,
+.tw-ftr__bar { width: 100%; max-width: 1200px; margin: 0 auto; }
+
+.tw-ftr__label {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: var(--fw-semi);
+  text-transform: uppercase;
   text-align: center;
 }
 
-.tw-ftr__logo { display: none; }
-
-.tw-ftr__pay { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-
-.tw-ftr__label {
-  font-size: 12px;
-  line-height: 15px;           /* Figma 42:3712 text boxes are 15px tall */
-  font-weight: var(--fw-semi);
-  text-transform: uppercase;
-}
-
 .tw-ftr__marks {
-  display: flex;
-  gap: 12px;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -348,30 +347,33 @@ body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 6px 9px;            /* + the 1px border = Figma's 10px: visa badge 94px wide */
+  gap: 6px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 10px;
   border: 1px solid var(--footer-brd);
   border-radius: var(--r-sm);
   background: var(--pay-bg);
 }
 
-/* One rule for the height the badges share, and an explicit width for each of
-   the three aspect ratios. `auto` would let a stretched viewBox decide. */
-.tw-ftr__mark { height: 24px; width: 24px; }
-.tw-ftr__mark--visa { width: 74px; }
-.tw-ftr__mark--mc   { width: 38.77px; }
+/* The drawn size comes from the width/height attributes (js/shell.js PAY);
+   in a tile narrower than the logo it shrinks, keeping its proportions. */
+.tw-ftr__mark { display: block; min-width: 0; max-width: 100%; height: auto; }
 
-/* A method with no logo file yet: its name, in the badge's own box. */
-.tw-ftr__badge--text {
-  color: var(--text);
-  font-size: 13px;
-  font-weight: var(--fw-bold);
-  letter-spacing: .01em;
-  white-space: nowrap;
+/* The bottom bar. The hairline above it separates the payments from the
+   legal line, with 28px of air on each side. */
+.tw-ftr__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--footer-brd);
 }
 
-/* NL redirect landing: twelve marks wrap instead of overflowing the phone. */
-.tw-ftr__marks { flex-wrap: wrap; justify-content: center; }
+.tw-ftr__logo { display: flex; align-items: center; gap: 12px; }
+.tw-ftr__logo img { display: block; width: auto; height: 22px; }
 
 /* The 18+ mark, left of the logo (footer.age). A ring, not a filled disc, so
    it reads as a notice and not as a second button. */
@@ -389,24 +391,27 @@ body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
   font-weight: var(--fw-black);
   line-height: 1;
 }
-.tw-ftr--age .tw-ftr__logo {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-.tw-ftr--age .tw-ftr__logo img { display: block; width: auto; height: 22px; }
 
-/* The rule between the payments and the copyright is the copyright's own top
-   border, with 32px of air on each side of it. */
 .tw-ftr__copy {
-  width: 100%;
-  margin-top: 32px;
-  padding-top: 31px;           /* + the 1px rule = Figma's 32px under a 0-height divider */
-  border-top: 1px solid var(--footer-brd);
+  margin: 0;
   font-size: 12px;
   line-height: 15px;
   font-weight: var(--fw-regular);
+  text-align: center;
+}
+
+/* Below 360px three tiles are 80px wide and a wordmark like Paysafecard
+   shrinks to 10px tall: two across keeps every logo at its drawn size. */
+@media (max-width: 359px) {
+  .tw-ftr__marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 700px) {
+  .tw-ftr__marks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+}
+
+@media (min-width: 1100px) {
+  .tw-ftr__marks { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 
@@ -438,46 +443,14 @@ body:has(.tw-hdr a[data-tw-link="register"]) .tw-logorow { display: none; }
   .tw-lang::after,
   .tw-btn::after { content: none; }
 
-  .tw-ftr {
-    flex-direction: row;
-    align-items: flex-start;     /* Figma 42:3650: logo, copyright and payments share one top edge */
-    justify-content: space-between;
-    gap: 40px;
-    padding: 48px clamp(24px, 6.25vw, 120px) 40px;
-    text-align: left;
-  }
-
-  /* The logo is the new one, white box and all, so it needs no plate. */
-  .tw-ftr__logo { display: flex; align-items: center; height: 24px; flex: none; order: 1; }
-  .tw-ftr--age .tw-ftr__logo { height: 36px; margin-bottom: 0; }
-  .tw-ftr--age .tw-ftr__copy { padding-top: 9.5px; }
-  .tw-ftr__marks { justify-content: flex-start; }
-  .tw-ftr__logo img { display: block; width: auto; height: 22px; }   /* 110px wide: Figma 42:3650 plate */
-
-  /* The DOM carries the narrow order -- payments, then copyright -- and this
-     layout restates its own, so reading order and visual order match. */
-  .tw-ftr__copy { order: 2; }
-  .tw-ftr__pay  { order: 3; }
-
-  .tw-ftr__copy {
-    flex: 1 0 0;
-    width: auto;
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-    font-size: 14px;
-    line-height: 17px;
-    padding-top: 3.5px;          /* centred in the logo's 24px row */
-    text-align: right;
-  }
-
-  .tw-ftr__pay   { align-items: flex-start; gap: 16px; }
+  .tw-ftr { padding: 48px clamp(24px, 6.25vw, 120px) 36px; }
   .tw-ftr__label { font-size: 14px; line-height: 17px; text-align: left; }
-}
-
-/* Figma 42:3209: the payments column sits in a fixed 476px slot, flush left,
-   with the copyright running up to it. Below 1400px the slot is as wide as the
-   marks. */
-@media (min-width: 1400px) {
-  .tw-ftr__pay { width: 476px; }
+  .tw-ftr__badge { height: 56px; }
+  .tw-ftr__bar {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding-top: 28px;
+  }
+  .tw-ftr__copy { font-size: 14px; line-height: 17px; text-align: right; }
 }

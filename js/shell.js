@@ -246,24 +246,27 @@
            '<div class="tw-logorow">' + logo('tw-logorow__logo') + '</div>';
   }
 
-  /* A mark with no `file` is drawn as its name in text: the method has no
-     freely licensed logo in this repo yet, and a made-up logo is worse than
-     the method's own name. Swap in the client's SVG when it arrives. */
+  /* Every method is a logo, drawn at its own height so the marks look the same
+     size in their equal tiles: a wordmark (Google Pay, Paysafecard) is drawn
+     lower than a near-square mark (iDEAL). w/h are the drawn size, set as
+     attributes so the tile reserves its box before the file arrives. More than
+     one file draws more than one mark in one tile (Crypto: Bitcoin, Tether).
+     Sources and trademarks: assets/img/icons/PAYMENTS-NOTICE.txt. */
   var PAY = {
-    visa:        { file: 'pay-visa.svg',       alt: 'Visa',       cls: ' tw-ftr__mark--visa' },
-    mastercard:  { file: 'pay-mastercard.svg', alt: 'Mastercard', cls: ' tw-ftr__mark--mc' },
-    tether:      { file: 'pay-tether.svg',     alt: 'Tether',     cls: '' },
-    bitcoin:     { file: 'pay-bitcoin.svg',    alt: 'Bitcoin',    cls: '' },
-    applepay:    { text: 'Apple Pay' },
-    googlepay:   { text: 'Google Pay' },
-    revolut:     { text: 'Revolut' },
-    crypto:      { text: 'Crypto' },
-    openbanking: { text: 'Open Banking' },
-    banktransfer:{ text: 'Bank Transfer' },
-    ing:         { text: 'ING' },
-    rabobank:    { text: 'Rabobank' },
-    ideal:       { text: 'iDEAL' },
-    paysafecard: { text: 'Paysafecard' }
+    applepay:    { files: [['pay-applepay.svg',     53, 22]], alt: 'Apple Pay' },
+    googlepay:   { files: [['pay-googlepay.svg',    94, 17]], alt: 'Google Pay' },
+    visa:        { files: [['pay-visa.svg',         62, 20]], alt: 'Visa' },
+    mastercard:  { files: [['pay-mastercard.svg',   39, 24]], alt: 'Mastercard' },
+    openbanking: { files: [['pay-openbanking.svg', 103, 28]], alt: 'Open Banking' },
+    banktransfer:{ files: [['pay-banktransfer.svg',103, 28]], alt: 'Bank Transfer' },
+    revolut:     { files: [['pay-revolut.webp',     77, 17]], alt: 'Revolut' },
+    ing:         { files: [['pay-ing.svg',          80, 20]], alt: 'ING' },
+    rabobank:    { files: [['pay-rabobank.svg',    105, 28]], alt: 'Rabobank' },
+    ideal:       { files: [['pay-ideal.svg',        32, 28]], alt: 'iDEAL' },
+    paysafecard: { files: [['pay-paysafecard.svg', 101, 18]], alt: 'Paysafecard' },
+    crypto:      { files: [['pay-bitcoin.svg', 26, 26], ['pay-tether.svg', 26, 26]], alt: 'Crypto' },
+    tether:      { files: [['pay-tether.svg',       24, 24]], alt: 'Tether' },
+    bitcoin:     { files: [['pay-bitcoin.svg',      24, 24]], alt: 'Bitcoin' }
   };
 
   function footerHTML() {
@@ -271,9 +274,13 @@
     var f = C.footer || {};
     var marks = (b.payments || []).filter(function (k) { return PAY[k]; }).map(function (k) {
       var p = PAY[k];
-      if (!p.file) return '<li class="tw-ftr__badge tw-ftr__badge--text">' + esc(p.text) + '</li>';
-      return '<li class="tw-ftr__badge"><img class="tw-ftr__mark' + p.cls +
-             '" src="assets/img/icons/' + p.file + '" alt="' + p.alt + '"></li>';
+      var many = p.files.length > 1;
+      var imgs = p.files.map(function (f) {
+        return '<img class="tw-ftr__mark" src="assets/img/icons/' + f[0] + '" width="' + f[1] +
+               '" height="' + f[2] + '" alt="' + (many ? '' : esc(p.alt)) + '" decoding="async">';
+      }).join('');
+      return '<li class="tw-ftr__badge"' + (many ? ' role="img" aria-label="' + esc(p.alt) + '"' : '') +
+             '>' + imgs + '</li>';
     }).join('');
 
     /* `footer.age: true` puts an 18+ mark to the left of the logo. */
@@ -281,17 +288,18 @@
       ? '<span class="tw-ftr__age" role="img" data-i18n-attr="aria-label:footer.age">18+</span>'
       : '';
 
-    /* The DOM order is the mobile node's -- payments, then copyright. The wide
-       arrangement restates its own order in CSS, so reading order and visual
-       order match in both. */
+    /* Two bands: the payment methods across the full width, then a bottom bar
+       with the 18+ mark and the logo on one side and the copyright on the other. */
     return '<footer class="tw-ftr' + (age ? ' tw-ftr--age' : '') + '">' +
-           '<span class="tw-ftr__logo">' + age +
-           '<img src="' + esc(b.logo) + '" alt="" width="140" height="28"></span>' +
            '<div class="tw-ftr__pay">' +
            '<p class="tw-ftr__label" data-i18n="footer.pay"></p>' +
            '<ul class="tw-ftr__marks">' + marks + '</ul>' +
            '</div>' +
+           '<div class="tw-ftr__bar">' +
+           '<span class="tw-ftr__logo">' + age +
+           '<img src="' + esc(b.logo) + '" alt="" width="140" height="28"></span>' +
            '<p class="tw-ftr__copy" data-i18n="footer.copy"></p>' +
+           '</div>' +
            '</footer>';
   }
 

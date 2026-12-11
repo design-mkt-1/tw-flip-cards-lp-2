@@ -17,3 +17,19 @@ Visa, Mastercard, Tether and Bitcoin are trademarks of their respective owners.
 They appear here only to state which payment methods the operator accepts,
 which is the use the design puts them to. They are not covered by this repo's
 licence, and none of them is Top Win's mark.
+
+NL redirect landing (2026-12-11): every method in the footer is now a logo.
+
+  pay-openbanking.svg, pay-banktransfer.svg, pay-revolut.webp, pay-ing.svg,
+  pay-rabobank.svg, pay-ideal.svg, pay-paysafecard.svg
+      the agency's NL payment set, copied unchanged.
+  pay-applepay.svg, pay-googlepay.svg
+      from the agency's logo library, recoloured for the dark
+      footer: the Apple Pay mark and the "Pay" of Google Pay drawn white.
+  Crypto has no file of its own: its tile draws pay-bitcoin.svg and
+  pay-tether.svg side by side.
+
+The drawn size of each mark is set in js/shell.js (PAY), not here.
+Apple Pay, Google Pay, Open Banking, Revolut, ING, Rabobank, iDEAL and
+Paysafecard are trademarks of their respective owners, used on the same
+terms as the four marks above.
